@@ -44,24 +44,30 @@
 | 边框 | `--border` / `--input` / `--sys-hairline` | 卡片细边、输入框、材质内描边 | Apple HIG |
 | 语义色 | 成功 `--success` / 警告 `--warning` / 失败 `--destructive` / 品质 `--rarity-*` | 状态标签、品质 | iOS 语义色 + 游戏品质色 |
 | 字体 | `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif` | 全局系统字体栈，正文 17px / 副标题 15px / 说明 13px / 标题 20/22/28px | Apple HIG SF 字阶 |
-| 圆角 | `--radius-sm 10px / md 12px / lg 14px / xl 20px / 2xl 28px` | 控件、卡片、弹窗 | Apple HIG |
-| 材质 | regular（24px 模糊+185% 饱和+自适应 brightness，用于导航/卡片/弹窗/工具条）；clear（14px 低模糊、更透明，仅用于图像/丰富背景区域）；thick（40px 用于弹窗/浮层）；chrome（30px 用于顶栏/Dock）；内容层用 `.glass-quiet`/`.glass-content` 不叠模糊 | 三层层级 | Apple Liquid Glass |
-| 图标 | `SfIcon` 内联 SVG，圆角端点、stroke 1.8、尺寸 20/24/28 | 全应用统一图标，不使用 emoji/lucide/外链图标 | SF Symbols 风格 |
+| 圆角 | `--radius-sm 10px / md 14px / lg 15px / xl 20px / 2xl 24px`，`--radius-glass 15px`、`--radius-badge 24px`、`--radius-group 16px / inner 13px` | 控件、卡片、弹窗、徽标（不再滥用 28–32px 大圆角） | Apple HIG + Landmarks 示例 |
+| 材质 | regular（18px 模糊+180% 饱和，alpha 0.56，用于卡片/浮层/工具条）；clear（14px 仅用于头图等丰富背景并有遮罩保护）；thick（28px 用于弹窗，alpha 0.64）；chrome（24px 用于顶栏、20px 用于 Dock，alpha 0.42/0.52，随滚动边缘强度连续变化）；遮罩 blur 10px 并压暗；卡片与列表组同样使用 regular 玻璃透出背景，嵌套卡片降为低透明内嵌底；同组玻璃用 `.glass-group` 共享一层模糊，组内分隔用 `.glass-divider` | 三层层级 | Apple Liquid Glass Landmarks |
+| 图标 | `SfIcon` 内联 SVG，圆角端点、stroke 1.8、尺寸 17/20/24；玻璃上的图标与文字 `.medium` 字重，图标与标签间距 6–8 | 全应用统一图标，不使用 emoji/lucide/外链图标 | SF Symbols 风格 |
 | 动效 | 时长 `--duration-fast 150ms / base 300ms / slow 400ms`，曲线 `--ease-ios`；仅位移+淡入/缩放 0.97，无无限循环 | 交互反馈 | Apple HIG |
 | 配图风格 | 无配图，游戏内图形用 SVG/CSS/SfIcon 绘制 | 不需要配图填无 | 无 |
 
 ### 间距
 - 8pt 网格 token：`--space-1 4px / 2 8px / 3 12px / 4 16px / 5 24px / 6 32px / 7 40px / 8 48px`
-- 页面内边距 16px（移动端）/ 24px（电脑端）；卡片内边距 16px；列表行最小高度 44px
-- 元素间距 8 / 12 / 16 / 24px 四档；列表项间距 12px
+- Landmarks 对齐尺度：`--space-regular 14px`（常规间距）、`--space-hidden 16px`（隐藏四周间距与桌面区块间距）、`--space-content-indent 26px`（桌面内容左缩进）、`--space-safe 30px`（安全区边距）、`--badge-size 52px / --radius-badge 24px`（悬浮徽标）、`--header-h 60px`
+- 页面内边距 14/16px（移动端）/ 16px + 26px 左右（电脑端）；卡片内边距 16px；列表行最小高度 44px
+- 元素间距 8 / 12 / 14 / 16px；列表项间距 12px
 
 ### 页面实现约束
 - 颜色、间距、圆角、阴影、透明度、字阶、动效只能使用 `client/src/tailwind-theme.css` 的 CSS 变量与 `client/src/index.css` 的 `.ios-*` 全局类，禁止写死色值或散落任意 px
 - 三层视觉权重：控制层（Dock、顶栏按钮、主操作 50px 高）> 辅助层（提示、标签、次要按钮 36–44px）> 内容层（卡片、列表、棋盘、背包网格最安静）
 - 字体使用系统字体栈；正文 17px / 副标题 15px / 说明 13px / 标题 20/22/28px；金额与点数必须 `.tnum`；页面主标题 `.font-display`
 - 图标统一使用 `@client/src/components/icons/SfIcon`（`name` 为 kebab-case，尺寸 20/24/28，stroke 1.8），禁止使用 emoji、lucide-react 或外链图标字体；替换页面中 🏺 等装饰 emoji
-- 控件尺寸：主按钮 `ios-button ios-button-primary` 或 `Button` 默认态 50px 高、圆角 12px；次要按钮 44px；输入框 `.ios-input` / `Input` 46px 高、圆角 12px、内边距 16px；列表行 `.ios-list-row` 最小 44px；开关使用 `Switch` iOS 胶囊
-- 材质：浮在内容之上的控件与容器使用 Liquid Glass（`.glass` `.glass-card` `.glass-control` `.glass-thick` `.glass-chrome` `.glass-pill` `.glass-group`），由 backdrop blur+saturate+brightness、rim 内描边、顶部 specular 高光、边缘折射 box-shadow 组成；内容层（棋盘、背包网格、列表行）用 `.glass-quiet`/`.glass-content` 或透明行，不叠 backdrop-filter；嵌套 `.bg-card` 自动降为无模糊内嵌材质，移动端限制模糊层级
+- 控件尺寸：按钮分两级——普通操作用 `.ios-button-secondary` / `glass-control`（中透明度玻璃胶囊，44px 高、胶囊圆角、内边距 16px）；单个一屏主操作用 `.ios-button-primary` / `.ios-button-prominent`（带主色填色的 prominent 胶囊，50px 高，一屏只保留一个，不要把多个按钮都做成亮蓝块）；输入框 `.ios-input` / `Input` 46px 高、圆角 14px、内边距 16px；列表行 `.ios-list-row` 最小 44px；开关使用 `Switch` iOS 胶囊
+- 头图与英雄区：头图延伸到顶栏下方（Layout 顶栏用 `.glass-header.glass-header-fixed` 固定并叠在其上，独立页面顶栏保持 sticky；滚动时 top 边缘玻璃强度从 soft 连续过渡到 hard）；首页英雄区约半屏高（`height: clamp(280px, 50svh, 460px)`，最小 260px），过度下拉拉伸、向上滚动收起，滚动用 requestAnimationFrame + CSS 变量/transform 驱动，不用每帧 setState；头图上叠文字必须加 `.readability-scrim`（底部 black 0.8 到中上部透明的线性渐变遮罩，圆角与容器一致）
+- 悬浮徽标：52px 徽标用 `.glass-badge-52`（`--badge-size` + `--radius-badge` 24px）；头图上的玻璃胶囊用 `.hero-chip`（白色文字 + 深色玻璃底）
+- 形变动效：Dock 选中指示器 `.dock-indicator` 与分段控件滑块 `.ios-segment-thumb` 用共享形变过渡（transform/width，`--ease-spring`）；弹窗开关用缩放+位移融合动画；`prefers-reduced-motion` 下取消形变与过渡
+- 弹窗定位：所有 Dialog / AlertDialog 经 Portal 挂到 `document.body`，外层 `.dialog-viewport`（position: fixed; inset: 0; flex 居中，四周 24px 并含 `env(safe-area-inset-*)`）包裹遮罩与弹窗；弹窗本体不用 translate 定位，`max-h-[min(85dvh,900px)]` + `overflow-y-auto overscroll-contain` 内滚；手机端（<640px）视口 `align-items: flex-end` 为底部上滑面板并保留顶部间距；动画只能改 scale/translateY，禁止再叠加 `translate(-50%,-50%)`；Dialog 默认 `modal={false}`，背景可滚动而弹窗固定在视口不动
+- 布局高度统一用 `100dvh` / `min-h-dvh`（不用 100vh / min-h-screen），固定顶栏页面用 `.page-main` 的 padding-top 占位，独立页面顶栏用 sticky 留在文档流
+- 材质：卡片、控件与浮层统一使用 Liquid Glass（`.glass` `.glass-card` `.bg-card` `.surface-card` `.ios-list-group` `.glass-control` `.glass-thick` `.glass-chrome` `.glass-pill` `.glass-group`），由 backdrop blur+saturate（顶栏 24px、Dock 20px、弹窗/遮罩 28px/10px、卡片 18px）与 rim 内描边、顶部 specular 高光、边缘折射 box-shadow 组成；`backdrop-filter` 直接加在元素自身上（元素自身或伪元素皆需避免影响 fixed 子元素），不得再用高不透明底色覆盖；嵌套 `.bg-card` 自动降为无模糊低透明内嵌材质，移动端卡片 16px；`@supports not (backdrop-filter)` 只做真实降级，`prefers-reduced-transparency` 仅在用户系统开启时生效
 - regular 与 clear 严格区分：regular 用于导航、卡片、弹窗、工具条；clear（`.glass-clear`）仅用于图像/背景特别丰富区域或沉浸式查看，且必须保证文字对比度；弹窗用 thick、顶栏/Dock 用 chrome
 - 同心圆角：卡片/列表组外层 `--radius-concentric-lg`(28px) 配 16px 内边距，内层控件 `--radius-md`(12px)；弹窗外层 `--radius-concentric-xl`(32px) 配 20px 内边距，内层 12px；分段控件/胶囊组外层 `--radius-group`(16px) 配 3px 内边距，内层 `--radius-group-inner`(13px)
 - 成组控制：顶栏左右控制组、底部 Dock、分段控件、对战操作区使用一颗胶囊玻璃组，组内用 `.glass-divider` 半透明亮线分隔，不要每颗按钮各自浮一张卡片
@@ -70,7 +76,8 @@
 - 动效遵循 iOS 弹性曲线（`--ease-spring`/`--ease-glass`，临界阻尼），列表错峰淡入（`.rise` / `.ios-stagger`），按压缩放 0.97；悬停光泽仅电脑端 hover 沿边缘游走，按压高光向中心收紧，不做彩虹流光、旋转与无限循环动画
 - 兼容降级：`@supports not (backdrop-filter)` 时所有玻璃类降为 `--glass-fallback-bg` 高不透明度实色并移除模糊；性能上避免同区域多层 backdrop-filter，移动端使用 `--glass-mobile-card-blur`/`--glass-mobile-control-blur`
 - 用户展示统一规则：所有用户条目使用 `UserAvatar`（真实头像 + 在线点），文案以 `formatUserHandle`（@自定义 ID）为主、登录用户名 `username` 为副信息
-- 圆角只用 `--radius-*` 派生的几档，一个页面不超过 3 种；卡片/弹窗优先 `rounded-[var(--radius-xl)]` 或 `rounded-[var(--radius-2xl)]`
+- 圆角只用 `--radius-*` 派生的几档，一个页面不超过 3 种；内容卡片与列表组用 `--radius-glass`(15px)，弹窗用 `--radius-concentric-xl`(24px)，胶囊按钮用 `rounded-full`，徽标用 `--radius-badge`(24px)
+- 内容层卡片（`.glass-card` / `.surface-card` / `.bg-card` / `.ios-list-group`）使用 regular 玻璃（18px 模糊 + 半透明底），背景光晕必须能透出；相邻玻璃控件放进同一个 `.glass-group` 共享模糊，嵌套卡片不再叠模糊，避免层层嵌套模糊
 - 底部悬浮胶囊 Dock 是游戏主入口（首页、挖宝、对战、市场、聊天、我的），不承载聊天角标以外的入口；`Layout` 的 main 用 `.page-main` 预留底部安全间距
 - 游戏货币为"唐币"（最小单位），高面额单位为"龙眼"（1 龙眼 = 10 唐币）；数据库以 users.coins 唐币总值为单一真相，展示层用 shared/currency.ts 的 formatCoinBalance 与 CoinBalance 组件统一显示；奖励/借贷/对战奖金/市场交易仍以唐币结算
 - 文物品质分级：普通、稀有、史诗、传说，使用 `.rarity-common/rare/epic/legendary` + `.rarity-panel/.rarity-badge/.rarity-icon` 的 token 色，不再在页面中拼 inline hex
@@ -119,7 +126,7 @@
 - 中文名字规则：用户名 2–16 个字符、自定义 ID 1–16 个字符，允许汉字、字母、数字、下划线，不允许空格与标点/表情；注册、管理员创建用户、修改 ID、忘记密码申请/重置统一先去除前后空格并把全角字母/数字/下划线/@ 归一化为半角，再按 `Array.from` 字符数校验；登录同样 trim + 全角转半角，并按 `lower(btrim(username))` 不区分大小写查询。中文重名按 `lower()` 唯一索引拦截并提示「该用户名已被占用」/「该 ID 已被占用」；共享规则在 `shared/user.ts`
 - 用户名唯一性：注册/管理员创建用户时先归一化再按 `lower(btrim(username))` 不区分大小写查重，重复返回 409「该用户名已被占用」，并捕获 PG 23505 转为同一 409；数据库有唯一索引 `users_username_lower_trim_key ON users (lower(btrim(username)))` 防并发重名；公开接口 `GET /api/auth/check-username?username=` 返回 `{ available, message }`，注册页在输入框失焦/提交时校验并在输入框下方与内联错误区展示「该用户名已被占用」，未通过不提交
 - 被封禁用户（users.is_banned=true）无法登录，且既有令牌调用任何业务接口都会返回 401「账号已被封禁，请联系管理员」
-- 删除用户（管理员删除 / 玩家自助注销）走 AuthService.deleteUserAccount 事务：先置空 battles 的玩家/胜者引用、market_listings.buyer_id、skills.creator_id，再删除 users（聊天、好友、背包、借贷、挂单等外键级联删除）；管理员账号不可被删除、封禁或注销
+- 删除用户（管理员删除 / 玩家自助注销）走 AuthService.deleteUserAccount 事务：先置空 battles 的玩家/胜者引用、market_listings.buyer_id、skills.creator_id，再删除 users（聊天、好友、背包、借贷、挂单等外键级联删除）；管理员账号不可被删除、封禁或注销；应用 PG 的 users 与 battles 必须对 authenticated 角色开放 DELETE 策略，否则删除影响 0 行仍返回 200
 - 文物管理基于 inventory 表（含市场挂单）：删除 inventory 行会级联删除其市场挂单；上架仅允许已鉴定且未损毁且无在售挂单的文物，sellerId 为该文物持有者
 - 货币与挂单价格边界：`shared/currency.ts` 导出 `MAX_COIN_AMOUNT = 2147483647` 与 `isValidCoinAmount`（安全整数且 1–int4 上限）；市集/管理员上架价格、银行存取借贷还款、管理员调币统一校验，非法返回 400；前端价格输入设置 `max` 并在提交前校验，避免超大数或小数写 integer 列触发 22P02 500
 - 发放奖励：可同时发放唐币（写入 users.coins）和指定文物模板（按数量逐件插入 inventory，直接为已鉴定状态、价值等于模板基础价值）

@@ -30,8 +30,13 @@ app.use('/api', (req, res) => {
   res.status(404).json({ message: '接口不存在' });
 });
 
-const distDir = path.join(import.meta.dirname, '..', 'dist');
-if (fs.existsSync(distDir)) {
+const candidates = [
+  process.env.STATIC_DIR,
+  path.join(import.meta.dirname, '..', 'dist'),
+  path.join(import.meta.dirname, '..'),
+].filter(Boolean);
+const distDir = candidates.find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+if (distDir) {
   app.use(express.static(distDir));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) {

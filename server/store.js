@@ -1,10 +1,15 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DEFAULT_SKILLS, ITEM_TEMPLATES } from './gameData.js';
 import { hashPassword } from './security.js';
 
-const DATA_DIR = process.env.DATA_DIR || path.join(import.meta.dirname, '..', '.data');
+const DATA_DIR =
+  process.env.DATA_DIR ||
+  (process.env.NODE_ENV === 'production'
+    ? path.join(os.tmpdir(), 'xingangcheng-data')
+    : path.join(import.meta.dirname, '..', '.data'));
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 export function uid() {
